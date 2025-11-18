@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Product Catalog</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; padding: 24px; max-width: 900px; margin: auto; }
+    h1 { margin-bottom: 10px; }
+    button { padding: 8px 12px; font-size: 16px; }
+    .products { margin-top: 20px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+    .card { border: 1px solid #ddd; padding: 12px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .stock-true { color: green; font-weight: bold; }
+    .stock-false { color: red; font-weight: bold; }
+    table { width:100%; border-collapse: collapse; }
+  </style>
+</head>
+<body>
+  <h1>Product Catalog</h1>
+  <p>
+    <button id="loadBtn">Load All Products</button>
+    <button id="loadInStockBtn">Load In-Stock</button>
+    <button id="loadCategoriesBtn">Show Categories</button>
+  </p>
+
+  <div id="output"></div>
+
+  <script>
+    const output = document.getElementById('output');
+
+    function renderProducts(products) {
+      if (!products || products.length === 0) {
+        output.innerHTML = '<p>No products to display.</p>';
+        return;
+      }
+      const cards = products.map(p => {
+        return `
+          <div class="card">
+            <h3>${p.name}</h3>
+            <p><strong>Category:</strong> ${p.category}</p>
+            <p><strong>Price:</strong> ₹${p.price}</p>
+            <p><strong>Stock:</strong> <span class="${p.inStock ? 'stock-true' : 'stock-false'}">${p.inStock ? 'In Stock' : 'Out of Stock'}</span></p>
+          </div>
+        `;
+      }).join('');
+      output.innerHTML = `<div class="products">${cards}</div>`;
+    }
+
+    document.getElementById('loadBtn').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/products');
+        const data = await res.json();
+        renderProducts(data);
+      } catch (err) {
+        output.innerHTML = '<p>Error fetching products.</p>';
+        console.error(err);
+      }
+    });
+
+    document.getElementById('loadInStockBtn').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/products/instock');
+        const data = await res.json();
+        renderProducts(data);
+      } catch (err) {
+        output.innerHTML = '<p>Error fetching in-stock products.</p>';
+        console.error(err);
+      }
+    });
+
+    document.getElementById('loadCategoriesBtn').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/products/categories');
+        const json = await res.json();
+        output.innerHTML = `<h3>Categories</h3><ul>${json.categories.map(c => `<li>${c}</li>`).join('')}</ul>`;
+      } catch (err) {
+        output.innerHTML = '<p>Error fetching categories.</p>';
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
